@@ -1,0 +1,48 @@
+# Allowlist: only the app's own code and docs are tracked. Libraries, books, models, runtimes, indexes,
+# map data, conversations and logs stay on the machine (they are large, personal, or someone else's work).
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/NOTICE.md
+!/PRODUCT.md
+!/requirements.txt
+!/setup.ps1
+!/Set Up The Offline Ark.cmd
+!/Open The Offline Ark.cmd
+!/Update Book Index.cmd
+!/Read Scanned Books.cmd
+!/START HERE.html
+
+!/docs/
+!/ollama/
+/ollama/*
+!/ollama/Modelfile
+
+!/map/
+/map/*
+!/map/*.py
+!/map/fetch_map.ps1
+
+!/search/
+/search/*
+!/search/*.py
+!/search/years.json
+!/search/eval/
+/search/eval/*
+!/search/eval/questions.json
+!/search/eval/run_eval.py
+!/search/eval/run_some.py
+!/search/static/
+/search/static/map/
+
+# The folders people fill themselves are kept, empty, with a note.
+!/library/
+/library/*
+!/library/README.txt
+!/manuals/
+/manuals/*
+!/manuals/README.txt
+
+__pycache__/

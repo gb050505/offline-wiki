@@ -1,0 +1,4 @@
+# Tested with Python 3.12, libzim 4.0.0, PyMuPDF 2.0 and NumPy 2.5.4.
+libzim>=3.6
+pymupdf>=1.24
+numpy>=1.26

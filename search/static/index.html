@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Offline Ark</title>
+<link rel="stylesheet" href="/static/ark.css">
+<script>try { const t = localStorage.getItem('ark-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<nav id="history" aria-label="Conversation history">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+      <path d="M4 20h26l-3.4 6.2A3 3 0 0 1 24 28H10a3 3 0 0 1-2.6-1.8L4 20Z" fill="currentColor"/>
+      <path d="M9 20v-6.5L17 8l8 5.5V20" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M14.5 20v-4h5v4" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M2 31.5c2.2 0 2.2-1.4 4.4-1.4s2.2 1.4 4.4 1.4 2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4 2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4 2.2-1.4 4.4-1.4"
+            stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <div><p class="brand-name">The Offline Ark</p><p class="brand-sub">Answers, books and maps without internet</p></div>
+  </div>
+  <div class="top"><button class="secondary" id="new" type="button">New conversation</button></div>
+  <h2 id="convs-title">History</h2>
+  <ul id="convs" aria-labelledby="convs-title"></ul>
+  <div class="side-foot">
+    <span class="credit">Made by <strong>Gautham Babu</strong></span>
+    <button class="secondary" id="theme" type="button" aria-label="Switch between light and dark">Light</button>
+  </div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+  <header>
+    <div class="bar">
+      <button class="secondary" id="toggle" type="button" aria-controls="history" aria-expanded="false">History</button>
+      <h1>The Offline Ark</h1>
+      <div class="tabs" role="tablist" aria-label="View">
+        <button type="button" role="tab" id="tab-chat" aria-selected="true" aria-controls="log">Chat</button>
+        <button type="button" role="tab" id="tab-lib" aria-selected="false" aria-controls="libview">Library</button>
+        <button type="button" role="tab" id="tab-map" aria-selected="false" aria-controls="mapview">Map</button>
+      </div>
+      <div class="emergency" aria-label="Emergency numbers">
+        <span class="sos">Emergency</span>
+        <span class="n"><strong>999</strong> Bahrain</span><span class="n"><strong>999</strong> Qatar</span>
+        <span class="n"><strong>911</strong> Saudi</span><span class="n"><strong>112</strong> elsewhere</span>
+      </div>
+    </div>
+  </header>
+  <main id="scroll">
+    <section id="mapview" hidden aria-labelledby="tab-map">
+      <div class="mapbar">
+        <label for="mapsearch" class="sr">Find a place or service</label>
+        <input type="search" id="mapsearch" placeholder="Find a place, hospital, pharmacy..." autocomplete="off">
+        <button class="secondary" id="locate" type="button">My location</button>
+        <button class="secondary" id="tohospital" type="button">Route to nearest hospital</button>
+        <button class="secondary" id="dirbtn" type="button" aria-expanded="false" aria-controls="dirpanel">Directions</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Show on the map"></div>
+      <p class="mapnote" id="mapstatus" aria-live="polite"></p>
+      <div class="mapwrap">
+        <div class="mapbox">
+          <div id="navbar" class="navbar" hidden role="status" aria-live="polite">
+            <div><strong id="navnext"></strong><span id="navleft" class="navleft"></span></div>
+            <button type="button" class="secondary small" id="navstop">Stop</button>
+          </div>
+          <div id="map" role="application" aria-label="Offline map"></div>
+        </div>
+        <aside class="nearest" aria-labelledby="nearest-title">
+          <section id="dirpanel" hidden aria-label="Directions">
+            <h3>Directions</h3>
+            <div class="dirrow"><span class="dirlabel">From</span><span id="dirfrom" class="dirval">Not set: use My location, or pick where you are on the map</span></div>
+            <div class="dirbtns"><button type="button" class="secondary small" data-set="from-me">My location</button><button type="button" class="secondary small" data-set="from-centre">Map centre</button><button type="button" class="secondary small" data-set="from-pick">Pick on map</button></div>
+            <div class="dirrow"><span class="dirlabel">To</span><span id="dirto" class="dirval">Not set: pick on the map, or use "Directions to here" on any place</span></div>
+            <div class="dirbtns"><button type="button" class="secondary small" data-set="to-pick">Pick on map</button></div>
+            <div class="dirbtns" role="group" aria-label="Travel mode"><button type="button" class="secondary small" id="mode-drive" aria-pressed="true">Drive</button><button type="button" class="secondary small" id="mode-walk" aria-pressed="false">Walk</button></div>
+            <div class="dirbtns"><button type="button" class="primary small" id="go-route">Get directions</button><button type="button" class="secondary small" id="navbtn" hidden>Start navigation</button><button type="button" class="secondary small" id="clear-route">Clear</button></div>
+            <p class="mapnote" id="dirstatus" role="status" aria-live="polite"></p>
+            <ol id="dirsteps" class="dirsteps"></ol>
+          </section>
+          <h3 id="nearest-title">Nearest</h3>
+          <p class="mapnote" id="nearest-note">Distances from the map centre. Use My location if this computer knows where it is.</p>
+          <ol id="nearest"></ol>
+        </aside>
+      </div>
+      <p class="mapnote">Street-level detail: Bahrain, Qatar, Riyadh and the Saudi Eastern Province. Main roads, towns and key services: the rest of Saudi Arabia, the UAE, Kuwait and Oman. Zoom in to see all services. Map data &copy; OpenStreetMap contributors (ODbL), November 2026. Works offline; check phone numbers and opening hours when you can.</p>
+    </section>
+    <section id="libview" hidden aria-labelledby="tab-lib">
+      <div class="libbar">
+        <label for="libfilter" class="sr">Filter the library</label>
+        <input type="search" id="libfilter" placeholder="Filter by title">
+        <button class="secondary" id="addbook" type="button">Add books</button>
+        <input type="file" id="bookfile" accept=".pdf,.epub,.txt,.md" multiple hidden>
+      </div>
+      <div id="libstatus" role="status" aria-live="polite"></div>
+      <div id="libcontent"></div>
+    </section>
+    <div id="log" aria-live="polite">
+      <div class="intro">
+        <p class="hello">What do you need to know?</p>
+        <p class="lede">Every answer comes from the survival manuals, first-aid guidelines, medical encyclopedias and books on this drive, with the source for each fact. No internet needed. Follow-up questions work too.</p>
+        <div class="examples" aria-label="Example questions">
+          <button type="button">How do I make water safe to drink?</button>
+          <button type="button">Someone has heat stroke, what do I do?</button>
+          <button type="button">How do I stop heavy bleeding?</button>
+          <button type="button">What should be in a 72-hour emergency kit?</button>
+        </div>
+        <dl class="legend">
+          <dt><span class="chip src">[2]</span></dt><dd>Links to the exact source page. Open it before acting on medicine, wounds, water treatment or food.</dd>
+          <dt><span class="chip mem">memory</span></dt><dd>General knowledge from the AI itself, not found in your references. It may be wrong.</dd>
+          <dt><span class="chip chk">check</span></dt><dd>The AI quoted something its source does not say word for word. Read the source yourself.</dd>
+          <dt><span class="chip pic">pictures</span></dt><dd>Drawings and photos from the cited pages, shown under the answer when there are any.</dd>
+        </dl>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="composer">
+      <form id="ask">
+        <label for="q" class="sr">Your message</label>
+        <textarea id="q" rows="1" placeholder="Ask a question, or follow up on the last answer" required autofocus></textarea>
+        <button class="primary" id="go" type="submit">Send</button>
+      </form>
+      <div class="memory-row">
+        <span id="memlabel">Memory</span>
+        <div class="meter" id="meter" role="meter" aria-labelledby="memlabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <span id="memtext">Empty</span>
+        <button class="secondary" id="compact" type="button" disabled title="Replace the conversation so far with a short summary, freeing memory">Compact</button>
+      </div>
+    </div>
+  </footer>
+</div>
+<div id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="readertitle">
+  <div class="readerbar">
+    <button class="secondary" id="readerback" type="button">&larr; Back to library</button>
+    <strong id="readertitle"></strong>
+    <a id="readernew" href="#" target="_blank" rel="noopener">Open in new tab</a>
+  </div>
+  <iframe id="readerframe" title="Book reader"></iframe>
+</div>
+<script>
+const MEMORY_HEADING = "Not from your references (from the AI's memory, may be wrong):";
+const $ = id => document.getElementById(id);
+const log = $('log'), scroller = $('scroll'), form = $('ask'), q = $('q'), go = $('go');
+const meter = $('meter'), memtext = $('memtext'), compactBtn = $('compact'), convList = $('convs');
+// messages/summary are what the AI remembers; display is what the page shows (saved with the conversation).
+let messages = [], summary = '', display = [], conversation = newId(), busy = false;
+
+function newId() { return (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function scrollDown() { scroller.scrollTop = scroller.scrollHeight; }
+function setBusy(on) { busy = on; go.disabled = on; compactBtn.disabled = on || !messages.length; $('new').disabled = on; }
+function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+
+/* ---------- memory bar ---------- */
+function showMemory(info) {
+  const pct = info.budget ? Math.min(100, Math.round(info.total / info.budget * 100)) : 0;
+  meter.querySelector('span').style.width = pct + '%';
+  meter.setAttribute('aria-valuenow', pct);
+  meter.classList.toggle('warn', pct >= 75 && info.total <= info.budget);
+  meter.classList.toggle('full', info.total > info.budget);
+  const parts = [];
+  if (info.summary) parts.push('summary');
+  if (info.total_exchanges) parts.push(`${info.total_exchanges} exchange${info.total_exchanges === 1 ? '' : 's'}`);
+  let text = `${pct}% used` + (parts.length ? ` (${parts.join(' + ')})` : '');
+  memtext.classList.remove('alert');
+  if (info.total > info.budget || info.kept_exchanges < info.total_exchanges) {
+    text = 'Full: the oldest messages are being forgotten. Compact to keep them as a summary.';
+    memtext.classList.add('alert');
+  } else if (pct >= 75) text += '. Getting full: compact soon to keep earlier details.';
+  memtext.textContent = (messages.length || summary) ? text : 'Empty';
+  compactBtn.disabled = busy || !messages.length;
+}
+async function refreshMemory() {
+  try { const res = await post('/api/memory', { messages, summary }); if (res.ok) showMemory(await res.json()); }
+  catch (e) { /* the bar is a convenience; chatting still works without it */ }
+}
+
+/* ---------- rendering ---------- */
+function linkCitations(html, sources) {
+  // The model sometimes writes ["1"], [1, 3] or [Source 2]; normalise to [1][3] and link each number.
+  html = html.replace(/[\[(]\s*(?:source|passage)s?\s*(\d+(?:\s*(?:,|and)\s*\d+)*)\s*[\])]/gi,
+    (m, nums) => nums.match(/\d+/g).map(n => `[${n}]`).join(''));
+  html = html.replace(/\[\s*(?:&quot;)?\d+(?:&quot;)?(?:\s*,\s*(?:&quot;)?\d+(?:&quot;)?)*\s*\]/g,
+    m => m.replace(/[\[\]\s]|&quot;/g, '').split(',').map(n => `[${n}]`).join(''));
+  return html.replace(/\[(\d+)\]/g, (m, n) => {
+    const s = sources[n - 1];
+    return s ? `<a class="cite" href="${esc(s.link)}" target="_blank" rel="noopener" title="${esc(s.label)}">[${n}]</a>` : m;
+  });
+}
+function format(text, sources) {
+  const [cited, memory] = text.split(MEMORY_HEADING);
+  const md = s => linkCitations(esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '$1'), sources);
+  let html = md(cited.trimEnd());
+  if (memory !== undefined) html += `<div class="memory"><span class="label">Not from your references: from the AI's memory, may be wrong</span>${md(memory.trim())}</div>`;
+  return html;
+}
+function renderUser(item) {
+  const n = el('div', 'turn-user', item.text);
+  if (item.compacted) n.classList.add('compacted');
+  return log.appendChild(n);
+}
+function renderSummary(item) {
+  const card = el('details', 'summary-card');
+  card.innerHTML = '<summary>Earlier conversation compacted into a summary (open to read)</summary>';
+  card.appendChild(el('div', 'body', item.text));
+  if (item.compacted) card.classList.add('compacted');
+  return log.appendChild(card);
+}
+// An AI turn is drawn from its data object; update() redraws it as tokens stream in.
+function renderAi(item) {
+  const turn = el('div', 'turn-ai');
+  if (item.compacted) turn.classList.add('compacted');
+  log.appendChild(turn);
+  const update = () => {
+    turn.innerHTML = '';
+    if (item.understood) turn.appendChild(el('div', 'understood', 'Understood as: ' + item.understood));
+    if (item.status) turn.appendChild(el('div', 'status', item.status));
+    (item.warnings || []).forEach(w => turn.appendChild(el('div', 'warning', w)));
+    if (item.answer) { const a = el('div', 'answer'); a.innerHTML = format(item.answer, item.sources || []); turn.appendChild(a); }
+    if (item.corrected) turn.appendChild(el('div', 'understood', 'Corrected automatically after checking it against the sources.'));
+    // Pictures only from sources the answer actually cites.
+    const cited = new Set([...(item.answer || '').matchAll(/\[\s*(?:source\s*)?(\d+)/gi)].map(m => +m[1]));
+    const pics = (item.images || []).filter(p => cited.has(p.n));
+    if (pics.length && item.finished) {
+      const strip = el('div', 'figures');
+      strip.appendChild(el('div', 'figures-title', 'Pictures from the sources'));
+      const row = el('div', 'figure-row');
+      for (const p of pics) {
+        const a = el('a', 'figure'); a.href = p.link; a.target = '_blank'; a.rel = 'noopener';
+        const img = el('img'); img.src = p.src; img.alt = p.caption || 'Picture from source ' + p.n; img.loading = 'lazy';
+        img.addEventListener('error', () => a.remove());
+        a.append(img, el('span', null, `[${p.n}] ${p.caption || ''}`));
+        row.appendChild(a);
+      }
+      strip.appendChild(row);
+      turn.appendChild(strip);
+    }
+    (item.checks || []).forEach(c => { const d = el('div', 'check'); d.innerHTML = '<strong>Check this before acting:</strong> ' + esc(c); turn.appendChild(d); });
+    if ((item.sources || []).length) {
+      const src = el('details');
+      src.innerHTML = `<summary>Sources (${item.sources.length})</summary><ol>` + item.sources.map(s =>
+        `<li><span class="num">[${s.n}]</span> <a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('') + '</ol>';
+      turn.appendChild(src);
+    }
+  };
+  update();
+  return update;
+}
+function clearLog() { [...log.querySelectorAll('.turn-user, .turn-ai, .summary-card')].forEach(n => n.remove()); }
+function renderAll() {
+  clearLog();
+  for (const item of display) {
+    if (item.type === 'user') renderUser(item);
+    else if (item.type === 'ai') renderAi(item);
+    else if (item.type === 'summary') renderSummary(item);
+  }
+  scrollDown();
+}
+
+/* ---------- history ---------- */
+function when(ts) {
+  const d = new Date(ts * 1000), now = new Date();
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? 'Today ' + time : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + time;
+}
+async function loadList() {
+  let list = [];
+  try { list = await fetch('/api/conversations').then(r => r.json()); } catch (e) { /* keep the empty list */ }
+  convList.innerHTML = '';
+  if (!list.length) { convList.appendChild(el('li', 'empty-list', 'No saved conversations yet.')); return; }
+  for (const c of list) {
+    const li = el('li');
+    if (c.id === conversation) li.setAttribute('aria-current', 'true');
+    const open = el('button', 'open');
+    open.type = 'button';
+    open.append(el('span', 'title', c.title), el('span', 'when', `${when(c.updated)} · ${c.exchanges} message${c.exchanges === 1 ? '' : 's'}`));
+    open.addEventListener('click', () => openConversation(c.id));
+    const del = el('button', 'del', '×');
+    del.type = 'button';
+    del.setAttribute('aria-label', 'Delete conversation: ' + c.title);
+    del.title = 'Delete';
+    del.addEventListener('click', () => deleteConversation(c));
+    li.append(open, del);
+    convList.appendChild(li);
+  }
+}
+async function save() {
+  try { await post('/api/conversations/' + conversation, { messages, summary, display }); }
+  catch (e) { /* saving is best effort; the conversation on screen is unaffected */ }
+  loadList();
+}
+async function openConversation(id) {
+  if (busy) return;
+  try {
+    const c = await fetch('/api/conversations/' + id).then(r => { if (!r.ok) throw new Error(); return r.json(); });
+    conversation = c.id; messages = c.messages || []; summary = c.summary || ''; display = c.display || [];
+    renderAll(); refreshMemory(); loadList(); closeHistory(); q.focus();
+  } catch (e) { alert('That conversation could not be opened.'); loadList(); }
+}
+async function deleteConversation(c) {
+  if (busy || !confirm(`Delete "${c.title}"? This cannot be undone.`)) return;
+  await fetch('/api/conversations/' + c.id, { method: 'DELETE' }).catch(() => {});
+  if (c.id === conversation) startNew();
+  loadList();
+}
+function startNew() {
+  messages = []; summary = ''; display = []; conversation = newId();
+  clearLog();
+  showMemory({ budget: 1, total: 0, kept_exchanges: 0, total_exchanges: 0, summary: false });
+  loadList(); closeHistory(); q.focus();
+}
+function closeHistory() { document.body.classList.remove('show-history'); $('toggle').setAttribute('aria-expanded', 'false'); }
+$('toggle').addEventListener('click', () => {
+  const open = document.body.classList.toggle('show-history');
+  $('toggle').setAttribute('aria-expanded', String(open));
+});
+$('scrim').addEventListener('click', closeHistory);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHistory(); });
+$('new').addEventListener('click', () => { if (!busy) startNew(); });
+
+/* ---------- chatting ---------- */
+async function send(text) {
+  messages.push({ role: 'user', content: text });
+  const userItem = { type: 'user', text }, ai = { type: 'ai', status: 'Starting', warnings: [], checks: [], sources: [], answer: '' };
+  display.push(userItem, ai);
+  setBusy(true);
+  renderUser(userItem);
+  const update = renderAi(ai);
+  scrollDown();
+  const handle = (kind, data) => {
+    if (kind === 'status') ai.status = data;
+    else if (kind === 'question') ai.understood = data;
+    else if (kind === 'warning') ai.warnings.push(data);
+    else if (kind === 'sources') ai.sources = data;
+    else if (kind === 'token') ai.answer += data;
+    else if (kind === 'replace') { ai.answer = data; ai.corrected = true; }
+    else if (kind === 'images') ai.images = data;
+    else if (kind === 'check') ai.checks.push(data);
+    else if (kind === 'done') { ai.finished = true; ai.status = data.total_duration ? `Answered in ${Math.round(data.total_duration / 1e9)} s` : ''; }
+    else if (kind === 'context') return showMemory(data);
+    update(); scrollDown();
+  };
+  try {
+    const res = await post('/api/chat', { conversation, messages, summary });
+    const reader = res.body.getReader(), decoder = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const block = buf.slice(0, i); buf = buf.slice(i + 2);
+        const kind = (block.match(/^event: (.+)$/m) || [])[1], data = (block.match(/^data: (.+)$/m) || [])[1];
+        if (kind && data) handle(kind, JSON.parse(data));
+      }
+    }
+  } catch (e) {
+    ai.status = 'Lost connection to The Offline Ark. Is its black window still open?'; update();
+  }
+  messages.push({ role: 'assistant', content: ai.answer });
+  setBusy(false); q.focus();
+  refreshMemory();
+  save();
+}
+
+async function compactChat() {
+  if (busy || !messages.length) return;
+  setBusy(true);
+  const card = el('details', 'summary-card');
+  card.innerHTML = '<summary>Compacting the conversation so far</summary>';
+  log.appendChild(card); scrollDown();
+  try {
+    const res = await post('/api/compact', { messages, summary });
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error || 'Compacting failed');
+    display.forEach(item => { item.compacted = true; });
+    summary = data.summary; messages = [];
+    display.push({ type: 'summary', text: summary });
+    renderAll(); showMemory(data.memory);
+    save();
+  } catch (e) {
+    card.innerHTML = '';
+    card.appendChild(el('summary', null, 'Could not compact: ' + e.message));
+  }
+  setBusy(false); q.focus();
+}
+compactBtn.addEventListener('click', compactChat);
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const text = q.value.trim();
+  if (!text || busy) return;
+  q.value = '';
+  send(text);
+});
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+// The message box grows with what is typed, up to its maximum height.
+q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 200) + 'px'; });
+document.querySelectorAll('.examples button').forEach(b => b.addEventListener('click', () => {
+  if (busy) return;
+  q.value = b.textContent; form.requestSubmit();
+}));
+// The welcome text gives way to the conversation, and comes back for a new one.
+new MutationObserver(() => log.classList.toggle('has-turns', !!log.querySelector('.turn-user, .summary-card')))
+  .observe(log, { childList: true });
+
+/* ---------- light / dark ---------- */
+function effectiveTheme() {
+  return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+function labelTheme() { $('theme').textContent = effectiveTheme() === 'dark' ? 'Light' : 'Dark'; }
+$('theme').addEventListener('click', () => {
+  const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('ark-theme', next); } catch (e) { /* the choice just will not be remembered */ }
+  labelTheme();
+});
+labelTheme();
+
+/* ---------- library ---------- */
+const libview = $('libview'), libcontent = $('libcontent'), libstatus = $('libstatus'), libfilter = $('libfilter');
+let libData = null, libTimer = null, uploadNote = '';
+
+function showView(name) {
+  $('tab-chat').setAttribute('aria-selected', String(name === 'chat'));
+  $('tab-lib').setAttribute('aria-selected', String(name === 'library'));
+  $('tab-map').setAttribute('aria-selected', String(name === 'map'));
+  log.hidden = name !== 'chat'; libview.hidden = name !== 'library'; $('mapview').hidden = name !== 'map';
+  document.querySelector('footer').hidden = name !== 'chat';
+  clearInterval(libTimer);
+  if (name === 'library') { loadLibrary(); libTimer = setInterval(loadLibrary, 10000); libfilter.focus(); }
+  else if (name === 'map') openMap();
+  else q.focus();
+}
+$('tab-chat').addEventListener('click', () => showView('chat'));
+$('tab-lib').addEventListener('click', () => showView('library'));
+$('tab-map').addEventListener('click', () => showView('map'));
+
+/* ---------- map (Leaflet, drawn from local data only: no internet tiles) ---------- */
+const KINDS = [
+  ['hospital', 'Hospitals', '#c62828'], ['clinic', 'Clinics', '#ef6c00'], ['pharmacy', 'Pharmacies', '#2e7d32'],
+  ['ambulance', 'Ambulance', '#ad1457'], ['police', 'Police', '#1565c0'], ['fire station', 'Fire stations', '#d84315'],
+  ['shelter', 'Shelters', '#6a1b9a'], ['assembly point', 'Assembly points', '#6a1b9a'],
+  ['drinking water', 'Drinking water', '#0277bd'], ['fuel', 'Fuel', '#5d4037'],
+  ['airport', 'Airports', '#455a64'], ['border crossing', 'Border crossings', '#8d6e63'],
+];
+const kindColor = Object.fromEntries(KINDS.map(([k, , c]) => [k, c]));
+const shownKinds = new Set(['hospital', 'clinic', 'pharmacy', 'ambulance', 'police', 'fire station', 'airport', 'border crossing']);
+// Each region (Bahrain, Qatar, Eastern Province, Saudi Arabia) is a separate file, loaded when the map shows it.
+let map = null, regions = [], loaded = {}, allPois = [], allPlaces = [], poiLayer = null, here = null, hereMarker = null, labelLayers = [];
+const mapData = { get pois() { return allPois; }, get places() { return allPlaces; } };
+
+function loadAsset(tag, attrs) {
+  return new Promise((resolve, reject) => { const e = document.createElement(tag); Object.assign(e, attrs); e.onload = resolve; e.onerror = reject; document.head.appendChild(e); });
+}
+function km(a, b) {
+  const R = 6371, rad = x => x * Math.PI / 180, dLat = rad(b[0] - a[0]), dLon = rad(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function poiPopup(p) {
+  const [kind, name, ar, lon, lat, phone, hours] = p;
+  return `<strong>${esc(name || ar || kind + ' (no name on map)')}</strong>${ar && name ? `<span class="ar" lang="ar">${esc(ar)}</span>` : ''}` +
+    `<span style="color:${kindColor[kind]}">${esc(kind)}</span>` +
+    (phone ? `<br>Phone: <span dir="ltr">${esc(phone)}</span>` : '') + (hours ? `<br>Hours: ${esc(hours)}` : '') +
+    (here ? `<br>${km(here, [lat, lon]).toFixed(1)} km from you` : '') +
+    `<div class="popbtns" data-lat="${lat}" data-lon="${lon}" data-name="${esc(name || ar || kind)}">` +
+    `<button type="button" data-dir="to">Directions to here</button><button type="button" data-dir="from">Start from here</button></div>`;
+}
+// Every word typed must appear somewhere, in any order: "doha airport" finds "Hamad International Airport, Doha".
+function matches(text, term) {
+  const t = text.toLowerCase();
+  return term.split(/\s+/).filter(Boolean).every(w => t.includes(w));
+}
+// Airports and border crossings are named after people or places other than the city ("Hamad International
+// Airport" is Doha's), so they are also searchable by the nearest city or town. Worked out once, then cached.
+function nearCity(p) {
+  if (!FAR_KINDS.has(p[0]) || p[0] === 'hospital') return '';
+  if (p[8] === undefined || p[8] === '') {
+    let best = '', bestD = Infinity;
+    for (const pl of allPlaces) {
+      if (pl[2] !== 'city' && pl[2] !== 'town') continue;
+      const d = km([p[4], p[3]], [pl[4], pl[3]]);
+      if (d < bestD) { bestD = d; best = `${pl[0]} ${pl[1]}`; }
+    }
+    p[8] = bestD < 60 ? best : '';
+  }
+  return p[8];
+}
+const poiText = p => `${p[1]} ${p[2]} ${p[0]} ${nearCity(p)}`;
+const FAR_KINDS = new Set(['hospital', 'airport', 'border crossing']);
+function placePopup(pl) {
+  const [name, ar, kind, lon, lat] = pl;
+  return `<strong>${esc(name || ar)}</strong>${ar && name ? `<span class="ar" lang="ar">${esc(ar)}</span>` : ''}${esc(kind)}` +
+    `<div class="popbtns" data-lat="${lat}" data-lon="${lon}" data-name="${esc(name || ar)}">` +
+    `<button type="button" data-dir="to">Directions to here</button><button type="button" data-dir="from">Start from here</button></div>`;
+}
+function drawPois() {
+  poiLayer.clearLayers();
+  const term = $('mapsearch').value.trim().toLowerCase();
+  // Zoomed out over a whole country, thousands of dots would hide the roads: show hospitals, airports and
+  // border crossings from afar, everything when closer, and only what is on screen.
+  const z = map.getZoom(), view = map.getBounds().pad(0.2);
+  if (z < 7 && !term) { updateNearest(); return; }
+  for (const p of mapData.pois) {
+    if (!shownKinds.has(p[0]) && !term) continue;
+    if (!term && z < 10 && !FAR_KINDS.has(p[0])) continue;
+    if (!view.contains([p[4], p[3]])) continue;
+    if (term && !matches(poiText(p), term)) continue;
+    L.circleMarker([p[4], p[3]], { radius: 7, color: '#fff', weight: 2, fillColor: kindColor[p[0]], fillOpacity: 1 })
+      .bindPopup(() => poiPopup(p)).addTo(poiLayer);
+  }
+  updateNearest();
+}
+function updateNearest() {
+  const from = here || [map.getCenter().lat, map.getCenter().lng];
+  $('nearest-note').textContent = here ? 'Distances from your location (straight line).' : 'Distances from the map centre (straight line). Use My location if this computer knows where it is.';
+  const term = $('mapsearch').value.trim().toLowerCase();
+  const list = mapData.pois.filter(p => term ? matches(poiText(p), term) : shownKinds.has(p[0]))
+    .map(p => [km(from, [p[4], p[3]]), p]).sort((a, b) => a[0] - b[0]).slice(0, 12);
+  const places = term ? mapData.places.filter(pl => matches(`${pl[0]} ${pl[1]} ${pl[2]}`, term)).slice(0, 5) : [];
+  const ol = $('nearest'); ol.innerHTML = '';
+  for (const pl of places) {
+    const b = el('button'); b.type = 'button';
+    b.append(document.createTextNode(pl[0] || pl[1]), el('span', 'meta', pl[2]));
+    b.addEventListener('click', () => { map.setView([pl[4], pl[3]], 15); L.popup().setLatLng([pl[4], pl[3]]).setContent(placePopup(pl)).openOn(map); });
+    const li = el('li'); li.append(b); ol.append(li);
+  }
+  for (const [d, p] of list) {
+    const b = el('button'); b.type = 'button';
+    b.append(document.createTextNode(p[1] || p[2] || `${p[0][0].toUpperCase() + p[0].slice(1)} (no name on map)`), el('span', 'meta', `${p[0]} · ${d.toFixed(1)} km`));
+    b.addEventListener('click', () => { map.setView([p[4], p[3]], 16); L.popup().setLatLng([p[4], p[3]]).setContent(poiPopup(p)).openOn(map); });
+    const li = el('li'); li.append(b); ol.append(li);
+  }
+  if (!ol.children.length) ol.append(el('li', 'mapnote', 'Nothing found.'));
+}
+function updateLabels() {
+  const z = map.getZoom();
+  labelLayers.forEach(([minZoom, layer]) => { if (z >= minZoom) layer.addTo(map); else layer.remove(); });
+}
+const mapDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+function regionStatus() {
+  const names = regions.map(r => loaded[r.id] === true ? r.name : loaded[r.id] ? r.name + ' (loading)' : null).filter(Boolean);
+  $('mapstatus').textContent = 'Loaded: ' + (names.join(', ') || 'nothing yet') + '. Other areas load when you move the map there.';
+}
+async function loadRegion(r) {
+  if (loaded[r.id]) return loaded[r.id];
+  loaded[r.id] = (async () => {
+    regionStatus();
+    const d = await fetch('/static/map/' + r.file).then(res => res.json());
+    const dark = mapDark(), flip = pts => pts.map(([lon, lat]) => [lat, lon]);
+    L.polyline(d.coast.map(flip), { color: dark ? '#5d8fb3' : '#7fb2d6', weight: 2.5, interactive: false }).addTo(map);
+    if (d.roads.medium.length) L.polyline(d.roads.medium.map(x => flip(x[1])), { color: dark ? '#8a8172' : '#c9b48f', weight: 2, interactive: false }).addTo(map);
+    L.polyline(d.roads.major.map(x => flip(x[1])), { color: dark ? '#c99a4b' : '#e0a33a', weight: r.detailed ? 3.5 : 2.5, interactive: false }).addTo(map);
+    // Minor streets and smaller place names appear as you zoom in, so the overview stays readable and fast.
+    if (d.roads.minor.length) labelLayers.push([13.5, L.polyline(d.roads.minor.map(x => flip(x[1])), { color: dark ? '#4a4741' : '#d9d3c7', weight: 1, interactive: false })]);
+    const big = L.layerGroup(), small = L.layerGroup();
+    for (const [name, ar, kind, lon, lat] of d.places) {
+      if (!name && !ar) continue;
+      const icon = L.divIcon({ className: 'maplabel', html: esc(name || ar), iconSize: null });
+      L.marker([lat, lon], { icon, interactive: false }).addTo(kind === 'city' || (r.detailed && ['town', 'island'].includes(kind)) ? big : small);
+    }
+    labelLayers.push([r.detailed ? 9 : 6, big], [r.detailed ? 13 : 10, small]);
+    allPois.push(...d.pois); allPlaces.push(...d.places);
+    loaded[r.id] = true;
+    updateLabels(); drawPois(); regionStatus();
+    return true;
+  })();
+  return loaded[r.id];
+}
+function regionsInView() {
+  const b = map.getBounds();
+  for (const r of regions) {
+    const rb = L.latLngBounds(r.bounds);
+    // Detailed street maps load once you are close enough to use them; the national layer loads from afar.
+    if (b.intersects(rb) && (map.getZoom() >= (r.detailed ? 8 : 5))) loadRegion(r);
+  }
+}
+async function openMap() {
+  if (map) { setTimeout(() => map.invalidateSize(), 50); return; }
+  try {
+    await loadAsset('link', { rel: 'stylesheet', href: '/static/vendor/leaflet/leaflet.css' });
+    await loadAsset('script', { src: '/static/vendor/leaflet/leaflet.js' });
+    regions = await fetch('/static/map/regions.json').then(r => r.json());
+  } catch (e) { $('nearest').innerHTML = '<li class="mapnote">The map files are missing from this kit.</li>'; return; }
+  map = L.map('map', { preferCanvas: true, zoomSnap: 0.5, minZoom: 5, maxZoom: 18, attributionControl: true })
+    .fitBounds([[25.78, 50.37], [26.33, 50.68]]);
+  map.attributionControl.setPrefix('').addAttribution('&copy; OpenStreetMap contributors');
+  poiLayer = L.layerGroup().addTo(map);
+  map.on('zoomend', updateLabels);
+  map.on('moveend', () => { regionsInView(); drawPois(); });
+  map.on('click', e => {
+    if (!pickMode) return;
+    setEnd(pickMode, e.latlng.lat, e.latlng.lng, 'Point you picked on the map');
+    pickMode = null; document.body.classList.remove('picking');
+    if (routeTo) getRoute(); else $('dirstatus').textContent = 'Now choose a destination.';
+  });
+  map.on('popupopen', e => {
+    const box = e.popup.getElement().querySelector('.popbtns');
+    if (!box) return;
+    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      setEnd(b.dataset.dir, +box.dataset.lat, +box.dataset.lon, box.dataset.name);
+      map.closePopup();
+      if (b.dataset.dir === 'to' || routeTo) getRoute();
+    }));
+  });
+  regionsInView();
+  const chips = $('chips');
+  for (const [k, label, color] of KINDS) {
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(shownKinds.has(k)));
+    const dot = el('span', 'dot'); dot.style.background = color;
+    b.append(dot, document.createTextNode(label));
+    b.addEventListener('click', () => { shownKinds.has(k) ? shownKinds.delete(k) : shownKinds.add(k); b.setAttribute('aria-pressed', String(shownKinds.has(k))); drawPois(); });
+    chips.append(b);
+  }
+  drawPois();
+}
+$('mapsearch').addEventListener('input', () => {
+  if (!map) return;
+  // Searching covers every region, so load the ones not loaded yet.
+  if ($('mapsearch').value.trim()) regions.forEach(loadRegion);
+  drawPois();
+});
+$('locate').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('nearest-note').textContent = 'This browser cannot get a location.'; return; }
+  $('nearest-note').textContent = 'Finding your location...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    here = [pos.coords.latitude, pos.coords.longitude];
+    if (hereMarker) hereMarker.remove();
+    hereMarker = L.circleMarker(here, { radius: 9, color: '#fff', weight: 3, fillColor: '#1565c0', fillOpacity: 1 }).bindTooltip('You').addTo(map);
+    map.setView(here, 14); updateNearest();
+  }, () => {
+    $('nearest-note').textContent = 'This computer could not find its location offline (laptops usually need Wi-Fi with internet for this). Drag the map to where you are instead: the list shows what is nearest to the map centre.';
+  }, { enableHighAccuracy: true, timeout: 15000 });
+});
+
+/* ---------- directions (computed offline on this computer by router.py) ---------- */
+let routeFrom = null, routeTo = null, routeMode = 'drive', pickMode = null, routeLayer = null, fromMarker = null, toMarker = null;
+
+function fmtDist(m) { return m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + ' km' : Math.max(10, Math.round(m / 10) * 10) + ' m'; }
+function fmtTime(s) { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.max(1, m)} min`; }
+function showDirections(open) {
+  $('dirpanel').hidden = !open;
+  $('dirbtn').setAttribute('aria-expanded', String(open));
+}
+function setEnd(which, lat, lon, label) {
+  const pt = { lat, lon, label };
+  const pin = L.circleMarker([lat, lon], { radius: 9, color: '#fff', weight: 3, fillColor: which === 'from' ? '#2e7d32' : '#c62828', fillOpacity: 1 })
+    .bindTooltip(which === 'from' ? 'Start' : 'Destination');
+  if (which === 'from') { routeFrom = pt; if (fromMarker) fromMarker.remove(); fromMarker = pin.addTo(map); $('dirfrom').textContent = label; }
+  else { routeTo = pt; if (toMarker) toMarker.remove(); toMarker = pin.addTo(map); $('dirto').textContent = label; }
+  showDirections(true);
+}
+// Without a known location, guessing "the map centre" goes wrong as soon as the user scrolls to the
+// destination. So a typed or picked destination waits for an explicit start; only "nearest hospital" uses the
+// map centre, and says so.
+function currentStart(allowCentre) {
+  if (routeFrom) return routeFrom;
+  if (here) return { lat: here[0], lon: here[1], label: 'My location' };
+  if (!allowCentre) return null;
+  const c = map.getCenter();
+  return { lat: c.lat, lon: c.lng, label: 'Map centre (where you were looking)' };
+}
+async function getRoute(targets) {
+  const from = currentStart(Boolean(targets));
+  const to = targets || (routeTo ? [routeTo] : null);
+  if (!to) { $('dirstatus').textContent = 'Choose a destination first: pick it on the map, or press "Directions to here" on a place.'; return; }
+  if (!from) {
+    showDirections(true);
+    $('dirstatus').textContent = 'Where are you starting from? This computer does not know its location offline. Press "Pick on map" under From and click where you are, or use "Start from here" on a place.';
+    startPick('from');
+    return;
+  }
+  $('dirstatus').textContent = 'Finding a route...';
+  $('dirsteps').innerHTML = '';
+  const qs = `from=${from.lat},${from.lon}&` + to.map(t => `to=${t.lat},${t.lon}`).join('&') + `&mode=${routeMode}`;
+  let res;
+  try { res = await fetch('/api/route?' + qs).then(r => r.json()); }
+  catch (e) { $('dirstatus').textContent = 'Could not reach The Offline Ark. Is its black window still open?'; return; }
+  if (res.error) { $('dirstatus').textContent = res.error; return; }
+  const dest = to[res.chosen || 0];
+  if (targets) setEnd('to', dest.lat, dest.lon, dest.label);
+  if (!routeFrom) setEnd('from', from.lat, from.lon, from.label);
+  if (routeLayer) routeLayer.remove();
+  routeLayer = L.polyline(res.line, { color: '#1e88e5', weight: 6, opacity: 0.85 }).addTo(map);
+  map.invalidateSize();  // the directions panel may have changed the map's size
+  map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
+  const walkNote = res.walk_to_road_m.some(m => m > 150) ? ` Includes about ${fmtDist(res.walk_to_road_m[0] + res.walk_to_road_m[1])} to and from the nearest road.` : '';
+  const hospitalNote = targets ? ' "Hospital" is as labelled by map volunteers and can include health centres: in an emergency, call for an ambulance first.' : '';
+  $('dirstatus').textContent = `${routeMode === 'walk' ? 'Walk' : 'Drive'}: ${fmtDist(res.distance_m)}, about ${fmtTime(res.duration_s)}${targets ? ' to ' + dest.label : ''}. ` +
+    `Estimate without traffic or closures; follow road signs and official instructions.${walkNote}${hospitalNote}`;
+  setRoute(res);
+  $('dirstatus').textContent += ` Arrive about ${arrivalTime(res.duration_s)}.`;
+  const ol = $('dirsteps'); ol.innerHTML = '';
+  for (const s of res.steps) {
+    const li = el('li'), b = el('button'); b.type = 'button';
+    b.append(document.createTextNode(s.text), el('span', 'meta', s.distance_m ? fmtDist(s.distance_m) : ''));
+    if (s.at) b.addEventListener('click', () => map.setView(s.at, 17));
+    li.append(b); ol.append(li);
+  }
+}
+/* ---------- live navigation: follows the computer's position along the route ---------- */
+let activeRoute = null, navWatch = null, offRouteCount = 0, rerouting = false;
+
+function arrivalTime(seconds) {
+  return new Date(Date.now() + seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+function setRoute(res) {
+  // Distance along the route at every point, and where each step's turn sits on it.
+  const cum = [0];
+  for (let i = 1; i < res.line.length; i++) cum.push(cum[i - 1] + km(res.line[i - 1], res.line[i]) * 1000);
+  const total = cum[cum.length - 1] || 1;
+  const stepAt = res.steps.map(s => s.at ? nearestOnLine(res.line, s.at).index : res.line.length - 1);
+  activeRoute = { ...res, cum, total, stepAt };
+  $('navbtn').hidden = false;
+}
+function nearestOnLine(line, pt) {
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < line.length; i++) {
+    const d = km(line[i], pt);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return { index: best, metres: bestD * 1000 };
+}
+function navUpdate(pos) {
+  if (!activeRoute) return;
+  here = [pos.coords.latitude, pos.coords.longitude];
+  if (hereMarker) hereMarker.remove();
+  hereMarker = L.circleMarker(here, { radius: 9, color: '#fff', weight: 3, fillColor: '#1565c0', fillOpacity: 1 }).addTo(map);
+  map.panTo(here, { animate: false });
+  const r = activeRoute, at = nearestOnLine(r.line, here);
+  // Off the route for a while (a wrong turn, a closed road): plan again from here.
+  if (at.metres > 80) {
+    if (++offRouteCount >= 2 && !rerouting) {
+      rerouting = true;
+      $('navnext').textContent = 'Off the route: finding a new one...';
+      setEnd('from', here[0], here[1], 'My location');
+      getRoute().finally(() => { rerouting = false; offRouteCount = 0; });
+    }
+    return;
+  }
+  offRouteCount = 0;
+  const done = r.cum[at.index], left = Math.max(0, r.total - done);
+  const secondsLeft = r.duration_s * (left / r.total);
+  const next = r.stepAt.findIndex(i => i > at.index + 1);
+  const step = next >= 0 ? r.steps[next] : r.steps[r.steps.length - 1];
+  const toTurn = next >= 0 ? Math.max(0, r.cum[r.stepAt[next]] - done) : left;
+  $('navnext').textContent = left < 30 ? 'You have arrived' : `In ${fmtDist(toTurn)}: ${step.text}`;
+  $('navleft').textContent = `${fmtDist(left)} left · about ${fmtTime(secondsLeft)} · arrive about ${arrivalTime(secondsLeft)}`;
+  if (left < 30) stopNavigation(false);
+}
+function startNavigation() {
+  if (!activeRoute) return;
+  if (!navigator.geolocation) { $('dirstatus').textContent = 'This browser cannot follow your position.'; return; }
+  $('navbar').hidden = false;
+  $('navnext').textContent = 'Waiting for your position...';
+  $('navleft').textContent = `${fmtDist(activeRoute.distance_m)} · about ${fmtTime(activeRoute.duration_s)}`;
+  navWatch = navigator.geolocation.watchPosition(navUpdate, () => {
+    $('navnext').textContent = 'This computer cannot find its position offline, so the route cannot follow you. ' +
+      'It works with a GPS receiver, or with Wi-Fi location while internet is available. The directions list still works.';
+  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  map.setZoom(16);
+}
+function stopNavigation(hide = true) {
+  if (navWatch !== null) navigator.geolocation.clearWatch(navWatch);
+  navWatch = null;
+  if (hide) $('navbar').hidden = true;
+}
+$('navbtn').addEventListener('click', startNavigation);
+$('navstop').addEventListener('click', () => stopNavigation());
+
+function clearRoute() {
+  stopNavigation(); activeRoute = null; $('navbtn').hidden = true;
+  [routeLayer, fromMarker, toMarker].forEach(l => l && l.remove());
+  routeLayer = fromMarker = toMarker = routeFrom = routeTo = null;
+  $('dirfrom').textContent = here ? 'My location' : 'Not set: use My location, or pick where you are on the map';
+  $('dirto').textContent = 'Not set: pick on the map, or use "Directions to here" on any place';
+  $('dirstatus').textContent = ''; $('dirsteps').innerHTML = '';
+}
+function startPick(which) {
+  pickMode = which;
+  document.body.classList.add('picking');
+  $('dirstatus').textContent = `Click the map to set the ${which === 'from' ? 'start' : 'destination'}.`;
+}
+$('dirbtn').addEventListener('click', () => showDirections($('dirpanel').hidden));
+$('clear-route').addEventListener('click', clearRoute);
+$('go-route').addEventListener('click', () => getRoute());
+for (const [id, mode] of [['mode-drive', 'drive'], ['mode-walk', 'walk']]) {
+  $(id).addEventListener('click', () => {
+    routeMode = mode;
+    $('mode-drive').setAttribute('aria-pressed', String(mode === 'drive'));
+    $('mode-walk').setAttribute('aria-pressed', String(mode === 'walk'));
+    if (routeTo) getRoute();
+  });
+}
+$('dirpanel').addEventListener('click', e => {
+  const set = e.target.closest('[data-set]')?.dataset.set;
+  if (!set) return;
+  if (set === 'from-me') {
+    if (here) setEnd('from', here[0], here[1], 'My location'); else { $('locate').click(); $('dirstatus').textContent = 'Finding your location first...'; }
+  } else if (set === 'from-centre') { const c = map.getCenter(); setEnd('from', c.lat, c.lng, 'Map centre (where you set it)'); }
+  else if (set === 'from-pick') startPick('from');
+  else if (set === 'to-pick') startPick('to');
+});
+$('tohospital').addEventListener('click', () => {
+  if (!map) return;
+  showDirections(true);
+  const from = currentStart(true);
+  // Try the five closest hospitals in a straight line; the server returns the quickest to drive to.
+  const near = allPois.filter(p => p[0] === 'hospital').map(p => [km([from.lat, from.lon], [p[4], p[3]]), p])
+    .sort((a, b) => a[0] - b[0]).slice(0, 5).map(([, p]) => ({ lat: p[4], lon: p[3], label: p[1] || p[2] || 'hospital' }));
+  if (!near.length) { $('dirstatus').textContent = 'No hospitals loaded for this area. Move the map closer to where you are.'; return; }
+  routeMode = 'drive'; $('mode-drive').setAttribute('aria-pressed', 'true'); $('mode-walk').setAttribute('aria-pressed', 'false');
+  getRoute(near);
+});
+
+function sizeText(bytes) { return bytes > 1e6 ? (bytes / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1e3)) + ' KB'; }
+function bookButton(b, meta) {
+  const li = el('li'), btn = el('button');
+  btn.type = 'button';
+  btn.append(el('span', null, b.title));
+  const m = el('span', 'meta');
+  m.append(el('span', 'badge', b.format));
+  if (b.searchable === false) m.append(el('span', 'badge warn', b.indexed === false ? 'indexing' : 'not searchable'));
+  m.append(document.createTextNode(meta));
+  btn.append(m);
+  btn.addEventListener('click', () => openReader(b.title, b.link));
+  li.append(btn);
+  return li;
+}
+function renderLibrary() {
+  if (!libData) return;
+  const f = libfilter.value.trim().toLowerCase(), match = t => !f || t.toLowerCase().includes(f);
+  libcontent.innerHTML = '';
+  const section = (title, items, build) => {
+    const shown = items.filter(i => match(i.title));
+    if (!shown.length) return;
+    libcontent.append(el('h3', null, `${title} (${shown.length})`));
+    const ul = el('ul', 'books'); shown.forEach(i => ul.append(build(i))); libcontent.append(ul);
+  };
+  section('Your books and manuals', libData.books, b =>
+    bookButton(b, ` ${b.pages ? b.pages + ' pages · ' : ''}${sizeText(b.size)}${b.folder ? ' · ' + b.folder : ''}`));
+  for (const c of libData.collections) section(c.library, c.items, b => bookButton(b, b.pages ? ` ${b.pages} pages` : ' scanned, read only'));
+  section('Encyclopedias', libData.encyclopedias, e =>
+    bookButton({ ...e, format: 'zim' }, ` ${e.articles.toLocaleString()} articles`));
+  if (!libcontent.children.length) libcontent.append(el('p', 'intro', 'Nothing matches that filter.'));
+}
+async function loadLibrary() {
+  try {
+    libData = await fetch('/api/library').then(r => r.json());
+    const parts = [uploadNote, libData.indexing === 'indexing' ? 'Indexing new books so the AI can search them...' : libData.last].filter(Boolean);
+    libstatus.textContent = parts.join(' · ');
+    renderLibrary();
+  } catch (e) { libstatus.textContent = 'Could not load the library. Is The Offline Ark window still open?'; }
+}
+libfilter.addEventListener('input', renderLibrary);
+
+function openReader(title, link) {
+  $('readertitle').textContent = title;
+  $('readernew').href = link;
+  $('readerframe').src = link;
+  $('reader').hidden = false;
+  $('readerback').focus();
+}
+function closeReader() { $('reader').hidden = true; $('readerframe').src = 'about:blank'; }
+$('readerback').addEventListener('click', closeReader);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reader').hidden) closeReader(); });
+
+$('addbook').addEventListener('click', () => $('bookfile').click());
+$('bookfile').addEventListener('change', async e => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  let added = 0;
+  for (const [i, file] of files.entries()) {
+    libstatus.textContent = `Adding ${file.name} (${i + 1} of ${files.length})...`;
+    try {
+      const res = await fetch('/api/library/upload?name=' + encodeURIComponent(file.name), { method: 'POST', body: file });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'failed');
+      added++;
+    } catch (err) { alert(`Could not add ${file.name}: ${err.message}`); }
+  }
+  uploadNote = added ? `Added ${added} book${added === 1 ? '' : 's'}` : '';
+  loadLibrary();
+});
+
+loadList();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Offline Ark</title>
+<style>
+  :root { --bg: #f6f4ef; --ink: #1d1c1a; --muted: #5d5a54; --line: #d9d4c8; --accent: #b3261e; --card: #fffdf8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161513; --ink: #ece9e2; --muted: #a8a397; --line: #36332d; --accent: #ff8a80; --card: #1e1d1a; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--muted); }
+  .alert { background: var(--card); border: 2px solid var(--accent); border-radius: 8px; padding: 14px 16px; margin: 16px 0; }
+  .alert strong { color: var(--accent); }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  ol li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Offline Ark</h1>
+  <p class="muted">Everything here works without internet. · Made by Gautham Babu</p>
+
+  <div class="alert">
+    <strong>Emergency first.</strong> If any phone signal exists, call <span class="mono">999</span> (Bahrain) or <span class="mono">112</span> (most countries). Emergency calls can work even without a SIM or with another network's signal.
+  </div>
+
+  <h2>1. Talk to the offline AI (it searches everything)</h2>
+  <ol>
+    <li>Double-click <a href="Open%20The%20Offline%20Ark.cmd"><code>Open The Offline Ark.cmd</code></a>. The Offline Ark opens in your browser. Keep its black window open while you use it. The first answer can take a minute while the AI loads.</li>
+    <li>It is a conversation: ask follow-ups such as "what about for a child?" or "make that a checklist". Every reply searches every library, manual and book below first and numbers each fact with its source. Click a number to open that page.</li>
+    <li>A <strong>blue box</strong> is general knowledge from the AI's memory, not from your references. It may be wrong.</li>
+    <li>Every answer is checked against its sources. If something did not match, the AI rewrites it and says "Corrected automatically". A red <strong>Check this before acting</strong> box means something still did not match word for word: open the source and read it yourself.</li>
+    <li>When a cited page or article has a drawing or photo (knots, splints, plants), it appears under the answer as <strong>Pictures from the sources</strong>.</li>
+    <li>The <strong>Library</strong> tab lists every book, collection and encyclopedia, opens them to read (PDF and EPUB), and has an <strong>Add books</strong> button. New books become searchable by the AI within about 15 seconds.</li>
+    <li><strong>It can still be wrong.</strong> For medicine, wounds, edible plants, bites and water chemicals, read the cited page before acting.</li>
+  </ol>
+
+  <h2>2. Add your own books</h2>
+  <ol>
+    <li>Put PDF, EPUB or TXT files in <a href="manuals/"><code>manuals</code></a> (subfolders are fine).</li>
+    <li>Double-click <a href="Update%20Book%20Index.cmd"><code>Update Book Index.cmd</code></a>. It only reads new or changed files, so it is quick.</li>
+    <li>If it lists a book as having no readable text, that book is scanned page images and cannot be searched until it is converted with OCR. You can still read it yourself.</li>
+  </ol>
+
+  <h2>3. Read the reference libraries</h2>
+  <p>Everything the AI cites opens inside The Offline Ark. To browse a library on its own, open a <code>.zim</code> file in <a href="library/"><code>library</code></a> with the free Kiwix reader (kiwix.org, for Windows, Android and iPhone). Install it while there is still internet. Which libraries you have depends on what was chosen during setup; the full set is:</p>
+  <table>
+    <tr><th>Library</th><th>Use it for</th><th class="mono">Size</th></tr>
+    <tr><td>Post Disaster Resource Library</td><td>Shelter, sanitation, power, communications, rebuilding</td><td class="mono">615 MB</td></tr>
+    <tr><td>Medical Library</td><td>Field medicine handbooks, including village health care guides</td><td class="mono">67 MB</td></tr>
+    <tr><td>WikiMed (Wikipedia medicine)</td><td>Conditions, injuries, drugs, with images</td><td class="mono">1.8 GB</td></tr>
+    <tr><td>Military Medicine</td><td>Trauma care and field medical manuals</td><td class="mono">62 MB</td></tr>
+    <tr><td>NHS Medicines A to Z</td><td>What common medicines are for, doses, side effects</td><td class="mono">15 MB</td></tr>
+    <tr><td>Water Treatment Library</td><td>Finding, filtering and disinfecting water</td><td class="mono">20 MB</td></tr>
+    <tr><td>Food for Preppers</td><td>Food storage and preparation</td><td class="mono">93 MB</td></tr>
+    <tr><td>USDA Guide to Home Canning</td><td>Preserving food safely</td><td class="mono">19 MB</td></tr>
+    <tr><td>Knots (two libraries)</td><td>Knots for shelter, rescue and loads</td><td class="mono">40 MB</td></tr>
+    <tr><td>iFixit</td><td>Repairing phones, radios, electronics, tools</td><td class="mono">3.4 GB</td></tr>
+    <tr><td>Wikivoyage</td><td>Places, routes, local customs and dangers</td><td class="mono">260 MB</td></tr>
+    <tr><td>Wikipedia (summaries)</td><td>The opening section of every English article</td><td class="mono">13.4 GB</td></tr>
+    <tr><td>WikiMed in Arabic</td><td>Medical articles in Arabic</td><td class="mono">540 MB</td></tr>
+  </table>
+
+  <h2>4. Manuals and books</h2>
+  <p>Everything in <a href="manuals/"><code>manuals</code></a> opens in the Library tab, any browser or a PDF reader. The optional starter set holds public-release manuals: FM 4-25.11 First Aid, ATP 3-50.21 Survival (2018), TB MED 507 Heat Stress Control (2022), the FDA guidance on potassium iodide, and a 2021 open-access review of venomous animals of the Middle East and North Africa. Add any other books you have the right to use.</p>
+
+  <h2>Keep it working</h2>
+  <ul>
+    <li>A laptop on battery lasts hours, not days. Copy the <code>manuals</code> folder and the smaller libraries to your phone (Kiwix has a phone app) and consider printing a first-aid manual.</li>
+    <li>The AI needs the computer on. The Offline Ark starts the AI by itself. A kit copied to a USB stick with its own <code>runtime</code> and <code>models</code> folders brings its own AI and Python and changes nothing on the PC it runs on.</li>
+    <li>Speed: with an NVIDIA or AMD graphics card an answer takes 10 to 20 seconds. Without one the AI runs on the processor and an answer can take a few minutes.</li>
+    <li>To copy this kit to a USB stick: use a 64 GB stick formatted exFAT (not FAT32, which cannot hold the 13 GB Wikipedia file) and copy the whole folder.</li>
+    <li>Your conversations are saved in <code>search\conversations</code> and listed under History on the left. They are private: leave that folder out when copying the kit for someone else, for example <code>robocopy "this folder" "E:\Offline Ark" /E /XD conversations .venv .git</code>.</li>
+    <li>Some handbooks, including several in the Medical and Military Medicine libraries, are scanned page images. <a href="Read%20Scanned%20Books.cmd"><code>Read Scanned Books.cmd</code></a> makes them searchable with offline text recognition. It takes several hours on the graphics card, so run it overnight with The Offline Ark closed; it resumes if stopped.</li>
+    <li>Sources show their year. When an old manual and newer guidance disagree (for example CPR speed, or ice on burns), the AI is told to follow the newer one and say the older advice is outdated.</li>
+    <li>Libraries are snapshots from 2024 to 2026. Re-download newer versions from the Kiwix library once a year.</li>
+  </ul>
+</main>
+</body>
+</html>
