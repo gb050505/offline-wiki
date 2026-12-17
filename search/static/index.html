@@ -336,7 +336,7 @@ async function send(text) {
     else if (kind === 'replace') { ai.answer = data; ai.corrected = true; }
     else if (kind === 'images') ai.images = data;
     else if (kind === 'check') ai.checks.push(data);
-    else if (kind === 'done') { ai.finished = true; ai.status = data.total_duration ? `Answered in ${Math.round(data.total_duration / 1e9)} s` : ''; }
+    else if (kind === 'done') { ai.finished = true; ai.status = data.seconds ? `Answered in ${data.seconds} s` : ''; }
     else if (kind === 'context') return showMemory(data);
     update(); scrollDown();
   };

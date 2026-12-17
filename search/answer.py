@@ -247,6 +247,13 @@ NUMBER_WORDS = {w: str(i) for i, w in enumerate(
 NUMBER_WORDS.update(half="0.5")
 
 
+def tidy(text):
+    """House style for answers: a straight apostrophe in the memory heading (so it is recognised) and
+    no long dashes, which the model copies from older manuals."""
+    text = text.replace("the AI\u2019s memory", "the AI's memory")
+    return re.sub(r"\s*\u2014\s*", ", ", text)
+
+
 def _norm(s):
     s = re.sub(r"[^a-z0-9.%]+", " ", s.lower().replace("’", "'")).strip()
     return " ".join(NUMBER_WORDS.get(w, w) for w in s.split())
@@ -501,6 +508,7 @@ def chat_stream(library, messages, state=None, summary=""):
     Yields ("status", str), ("warning", str), ("question", str), ("sources", list), ("token", str),
     ("replace", str) when the answer was corrected after checking, ("check", str), ("context", dict), ("done", dict).
     """
+    started = time.time()
     state = state if state is not None else {}
     message = messages[-1]["content"]
     for note in safety_notes(message):
@@ -581,7 +589,7 @@ def chat_stream(library, messages, state=None, summary=""):
     raw = "".join(full)
     # The model sometimes types the heading with a curly apostrophe ("AI’s"); match it to the exact heading so
     # the memory filter and the page's memory box both find it.
-    answer = raw.replace("the AI’s memory", "the AI's memory")
+    answer = tidy(raw)
     # A citation number with no passage behind it is invented: remove it rather than show a dead link.
     answer = re.sub(r"\s*\[\s*\"?(\d+)\"?\s*\]",
                     lambda m: m.group(0) if 1 <= int(m.group(1)) <= len(passages) else "", answer)
@@ -599,13 +607,14 @@ def chat_stream(library, messages, state=None, summary=""):
                     passages=format_passages(passages), question=question, answer=answer,
                     problems="\n".join(f"- {p}" for p in problems), memory_heading=MEMORY_HEADING), ctx)
                 if fixed:
-                    answer, _ = sanitize_memory(fixed.replace("the AI’s memory", "the AI's memory"), question)
+                    answer, _ = sanitize_memory(tidy(fixed), question)
                     yield "replace", answer
             except (OSError, ValueError, KeyError):  # keep the checked first answer if the rewrite fails
                 pass
             for problem in verify_answer(answer, passages):
                 yield "check", problem
     stats["context"] = ctx
+    stats["seconds"] = round(time.time() - started)
     stats["final_answer"] = answer
     stats["history_exchanges"] = info["kept_exchanges"]
     yield "done", stats
