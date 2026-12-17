@@ -218,7 +218,7 @@ textarea:focus { box-shadow: none; }
          border-top: 1px solid var(--line); }
 .books li { border-bottom: 1px solid var(--line); }
 .books button { width: 100%; text-align: left; background: transparent; border: 0; color: var(--ink); font-weight: 500; padding: 10px 6px;
-                line-height: 1.35; border-radius: 8px; min-height: 52px; }
+                line-height: 1.35; border-radius: 8px; min-height: 52px; overflow-wrap: anywhere; }
 .books button:hover { background: var(--card); }
 .books .meta { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 3px; font-family: var(--mono); }
 .badge { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; border: 1px solid var(--line-2); border-radius: 4px;

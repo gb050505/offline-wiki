@@ -843,7 +843,7 @@ function renderLibrary() {
     bookButton(b, ` ${b.pages ? b.pages + ' pages · ' : ''}${sizeText(b.size)}${b.folder ? ' · ' + b.folder : ''}`));
   for (const c of libData.collections) section(c.library, c.items, b => bookButton(b, b.pages ? ` ${b.pages} pages` : ' scanned, read only'));
   section('Encyclopedias', libData.encyclopedias, e =>
-    bookButton({ ...e, format: 'zim' }, ` ${e.articles.toLocaleString()} articles`));
+    bookButton({ ...e, format: 'zim' }, ` ${e.articles.toLocaleString('en-US')} articles`));
   if (!libcontent.children.length) libcontent.append(el('p', 'intro', 'Nothing matches that filter.'));
 }
 async function loadLibrary() {
